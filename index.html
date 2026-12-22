@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WarungPrivasi — Demo Pembayaran Privat untuk UMKM</title>
+<meta name="description" content="Demo edukasi berbahasa Indonesia: membandingkan pembayaran crypto publik vs pembayaran terlindung AnomaPay untuk pemilik warung dan UMKM. Semua angka simulasi.">
+<style>
+  :root{
+    --bg:#fff8ef; --card:#ffffff; --ink:#2b2118; --muted:#6f6154;
+    --amber:#d97706; --amber-soft:#fef3c7; --teal:#0f766e; --teal-soft:#ccfbf1;
+    --red:#b91c1c; --red-soft:#fee2e2; --border:#ead9c2; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:linear-gradient(135deg,#92400e,#d97706);color:#fff;padding:2.5rem 1rem 2rem;text-align:center}
+  header h1{margin:0 0 .4rem;font-size:2.2rem}
+  header p{margin:0 auto;max-width:640px;opacity:.95}
+  .badge{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.15rem .8rem;font-size:.85rem;margin-bottom:.8rem}
+  main{max-width:980px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;box-shadow:0 2px 10px rgba(146,64,14,.06)}
+  h2{margin-top:0;font-size:1.4rem}
+  h3{margin-bottom:.4rem}
+  .sim-note{background:var(--amber-soft);border:1px dashed var(--amber);border-radius:10px;padding:.6rem 1rem;font-size:.92rem}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}}
+  .panel{border:2px solid var(--border);border-radius:var(--radius);padding:1rem}
+  .panel.public{border-color:#fca5a5;background:#fff7f7}
+  .panel.shielded{border-color:#5eead4;background:#f0fdfa}
+  .panel h3{margin-top:0}
+  .tag{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:.1rem .6rem;margin-bottom:.5rem}
+  .tag.red{background:var(--red-soft);color:var(--red)}
+  .tag.teal{background:var(--teal-soft);color:var(--teal)}
+  button{background:var(--amber);color:#fff;border:none;border-radius:10px;padding:.7rem 1.3rem;font-size:1rem;font-weight:600;cursor:pointer}
+  button:hover{background:#b45309}
+  button.secondary{background:var(--teal)}
+  button.secondary:hover{background:#115e59}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .log{background:#1c1917;color:#e7e5e4;border-radius:10px;padding:.8rem 1rem;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;min-height:7.5rem;white-space:pre-wrap;word-break:break-word}
+  .log .dim{color:#a8a29e}
+  table{width:100%;border-collapse:collapse;margin:.8rem 0}
+  th,td{border:1px solid var(--border);padding:.55rem .7rem;text-align:left;font-size:.95rem}
+  th{background:var(--amber-soft)}
+  .kas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+  .kas .box{border:1px solid var(--border);border-radius:12px;padding:.8rem;text-align:center;background:#fffdf8}
+  .kas .box b{display:block;font-size:1.25rem}
+  .kas .box span{font-size:.85rem;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+  ul{padding-left:1.3rem}
+  .warn{background:var(--red-soft);border-radius:10px;padding:.7rem 1rem}
+  .ok{background:var(--teal-soft);border-radius:10px;padding:.7rem 1rem}
+  footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 1rem 2.5rem}
+  a{color:var(--amber)}
+  .en{color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Demo edukasi · Semua angka simulasi</span>
+  <h1>🏪 WarungPrivasi</h1>
+  <p>Buku kas warung tidak ditempel di pintu. Kenapa pembayaran crypto warungmu harus terlihat semua orang? Demo ini menunjukkan bedanya pembayaran publik dan pembayaran terlindung AnomaPay, dengan bahasa sederhana.</p>
+</header>
+
+<main>
+  <p class="sim-note">⚠️ <strong>Penting:</strong> Ini demo edukasi. Semua angka di halaman ini <strong>simulasi</strong>, bukan transaksi sungguhan. Tidak ada dana yang bergerak, tidak ada dompet yang terhubung, dan ini bukan ajakan investasi.</p>
+
+  <section id="bandingkan">
+    <h2>1. Bandingkan: Publik vs Terlindung</h2>
+    <p>Bayangkan warungmu membayar pemasok beras. Klik tombolnya, lalu lihat apa yang bisa dilihat orang luar di dua cara pembayaran.</p>
+    <div class="actions">
+      <button id="btn-kirim">Kirim Rp50.000 ke pemasok (simulasi)</button>
+      <button id="btn-reset-banding" class="secondary">Ulangi</button>
+    </div>
+    <div class="grid">
+      <div class="panel public">
+        <span class="tag red">Terlihat semua orang</span>
+        <h3>💸 Pembayaran publik</h3>
+        <p>Seperti menulis buku kas di papan pengumuman. Siapa pun bisa membaca, selamanya.</p>
+        <div class="log" id="log-publik"><span class="dim">Belum ada transaksi simulasi…</span></div>
+      </div>
+      <div class="panel shielded">
+        <span class="tag teal">Hanya pihak terlibat</span>
+        <h3>🛡️ Pembayaran terlindung AnomaPay</h3>
+        <p>Detail transfer hanya diketahui pengirim dan penerima. Publik hanya melihat total dana di kolam bersama (shielded pool).</p>
+        <div class="log" id="log-terlindung"><span class="dim">Belum ada transaksi simulasi…</span></div>
+      </div>
+    </div>
+    <p class="en">EN: Public payments expose sender, receiver, amount, and balance to everyone, forever. Shielded AnomaPay transfers reveal details only to the parties involved; the public sees only the total pool balance. All figures here are simulated.</p>
+  </section>
+
+  <section id="kas">
+    <h2>2. Simulasi Kas Warung</h2>
+    <p>Kelola kas warung simulasi selama satu hari. Terima pembayaran pelanggan, bayar pemasok, lalu tekan <strong>"Lihat sebagai orang luar"</strong> untuk melihat apa yang bocor ke publik.</p>
+    <div class="kas">
+      <div class="box"><b id="kas-saldo">Rp0</b><span>Saldo kas (simulasi)</span></div>
+      <div class="box"><b id="kas-masuk">Rp0</b><span>Total masuk hari ini (simulasi)</span></div>
+      <div class="box"><b id="kas-keluar">Rp0</b><span>Total keluar hari ini (simulasi)</span></div>
+      <div class="box"><b id="kas-transaksi">0</b><span>Jumlah transaksi (simulasi)</span></div>
+    </div>
+    <div class="actions">
+      <button data-aksi="pelanggan">🍚 Pelanggan bayar Rp15.000</button>
+      <button data-aksi="pelanggan2">🥤 Pelanggan bayar Rp5.000</button>
+      <button data-aksi="pemasok">🌾 Bayar pemasok Rp50.000</button>
+      <button data-aksi="listrik">💡 Bayar listrik Rp30.000</button>
+    </div>
+    <div class="actions">
+      <button id="btn-orang-luar" class="secondary">👀 Lihat sebagai orang luar</button>
+      <button id="btn-reset-kas" class="secondary">Mulai hari baru</button>
+    </div>
+    <h3>Catatan kas warung (hanya kamu yang lihat)</h3>
+    <div class="log" id="log-kas"><span class="dim">Kas masih kosong. Coba terima pembayaran pelanggan.</span></div>
+    <h3>Yang dilihat orang luar</h3>
+    <div class="log" id="log-luar"><span class="dim">Tekan tombol "Lihat sebagai orang luar" setelah ada transaksi.</span></div>
+    <p class="en">EN: Run a simulated warung cashbook for a day, then switch to the outsider view to see how little leaks with shielded payments. All figures are simulated.</p>
+  </section>
+
+  <section id="panduan">
+    <h2>3. Panduan Jujur: Apa yang Privat, Apa yang Tidak</h2>
+    <p>AnomaPay adalah jaringan pembayaran yang menjaga privasi di atas blockchain EVM, termasuk BNB Chain. Token dimasukkan ke kolam terlindung (shielded pool). Transfer di dalam kolam hanya terlihat oleh pihak yang terlibat, dan bukti zero-knowledge memastikan dana cukup serta izin sah tanpa membuka riwayatmu.</p>
+    <table>
+      <tr><th>Hal</th><th>Publik atau privat?</th></tr>
+      <tr><td>Transfer antar-pengguna AnomaPay di dalam kolam</td><td>🛡️ Privat — hanya pengirim &amp; penerima yang tahu detailnya</td></tr>
+      <tr><td>Total saldo kolam bersama</td><td>👀 Publik — semua orang bisa melihat totalnya</td></tr>
+      <tr><td>Deposit masuk ke kolam</td><td>👀 Publik — terlihat di blockchain asal</td></tr>
+      <tr><td>Penarikan keluar dari kolam</td><td>👀 Publik — terlihat di blockchain asal</td></tr>
+      <tr><td>Siapa memiliki apa di dalam kolam</td><td>🛡️ Privat</td></tr>
+    </table>
+    <div class="warn">
+      <strong>Batasan yang harus kamu tahu:</strong>
+      <ul>
+        <li>Privasi <strong>bukan</strong> anonimitas mutlak. Waktu transaksi, jumlah deposit/tarik yang khas, dan metadata jaringan bisa memberi petunjuk.</li>
+        <li>Deposit dan penarikan tetap publik. Yang privat adalah transfer di dalam kolam.</li>
+        <li>Ini bukan alat untuk menghindari hukum atau pajak. Kamu tetap bertanggung jawab atas kewajiban hukummu.</li>
+        <li>Selalu periksa alamat dan jaringan sebelum bertransaksi sungguhan. Demo ini tidak terhubung ke dana apa pun.</li>
+      </ul>
+    </div>
+    <div class="ok" style="margin-top:1rem">
+      <strong>Kalau mau mencoba yang sungguhan:</strong> pelajari dulu di dokumentasi resmi AnomaPay di
+      <a href="https://docs.anoma.net" target="_blank" rel="noopener">docs.anoma.net</a>.
+      Mulai dari jumlah kecil, pahami risikonya, dan jangan pernah membagikan kata sandi atau seed phrase ke siapa pun.
+    </div>
+    <p class="en">EN: Deposits and withdrawals stay public; transfers inside the shielded pool are private between the parties. Privacy is not absolute anonymity, and this is not a tool to evade law or taxes.</p>
+  </section>
+</main>
+
+<footer>
+  WarungPrivasi — demo edukasi untuk BNB Chain Privacy Hackathon, track AnomaPay.<br>
+  Dibuat dengan bantuan AI (LLM-assisted, sesuai aturan track). Semua angka simulasi. Lisensi MIT.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var fmt = function(n){ return "Rp" + n.toLocaleString("id-ID"); };
+
+  // --- Bagian 1: Bandingkan ---
+  var logPublik = document.getElementById("log-publik");
+  var logTerlindung = document.getElementById("log-terlindung");
+  var kirimCount = 0;
+  document.getElementById("btn-kirim").addEventListener("click", function(){
+    kirimCount++;
+    var jam = new Date().toLocaleTimeString("id-ID");
+    logPublik.textContent =
+      "[SIMULASI] Transaksi #" + kirimCount + " · " + jam + "\n" +
+      "Pengirim : warung-berkah (alamat publik)\n" +
+      "Penerima : pemasok-beras (alamat publik)\n" +
+      "Jumlah   : " + fmt(50000) + "\n" +
+      "Saldo warung sekarang: " + fmt(1250000 - 50000*kirimCount) + "\n" +
+      "→ Semua orang bisa membaca ini, selamanya.";
+    logTerlindung.textContent =
+      "[SIMULASI] Transfer terlindung #" + kirimCount + " · " + jam + "\n" +
+      "Pengirim : •••••••• (hanya pihak terlibat)\n" +
+      "Penerima : •••••••• (hanya pihak terlibat)\n" +
+      "Jumlah   : ••••••••\n" +
+      "Yang publik lihat: total kolam bersama berubah sedikit.\n" +
+      "→ Omzet dan pemasok warungmu tidak bocor.";
+  });
+  document.getElementById("btn-reset-banding").addEventListener("click", function(){
+    kirimCount = 0;
+    logPublik.innerHTML = '<span class="dim">Belum ada transaksi simulasi…</span>';
+    logTerlindung.innerHTML = '<span class="dim">Belum ada transaksi simulasi…</span>';
+  });
+
+  // --- Bagian 2: Simulasi kas ---
+  var saldo = 0, masuk = 0, keluar = 0, jumlahTx = 0, catatan = [];
+  var elSaldo = document.getElementById("kas-saldo"),
+      elMasuk = document.getElementById("kas-masuk"),
+      elKeluar = document.getElementById("kas-keluar"),
+      elTx = document.getElementById("kas-transaksi"),
+      logKas = document.getElementById("log-kas"),
+      logLuar = document.getElementById("log-luar");
+  var aksiMap = {
+    pelanggan:  {label:"Pelanggan bayar nasi ayam", delta: 15000},
+    pelanggan2: {label:"Pelanggan bayar es teh",    delta: 5000},
+    pemasok:    {label:"Bayar pemasok beras",       delta:-50000},
+    listrik:    {label:"Bayar listrik warung",      delta:-30000}
+  };
+  function renderKas(){
+    elSaldo.textContent = fmt(saldo);
+    elMasuk.textContent = fmt(masuk);
+    elKeluar.textContent = fmt(keluar);
+    elTx.textContent = jumlahTx;
+    if(catatan.length === 0){
+      logKas.innerHTML = '<span class="dim">Kas masih kosong. Coba terima pembayaran pelanggan.</span>';
+    } else {
+      logKas.textContent = catatan.join("\n");
+    }
+  }
+  document.querySelectorAll("[data-aksi]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var a = aksiMap[btn.getAttribute("data-aksi")];
+      saldo += a.delta; jumlahTx++;
+      if(a.delta > 0) masuk += a.delta; else keluar += -a.delta;
+      var jam = new Date().toLocaleTimeString("id-ID");
+      catatan.push("[SIMULASI] " + jam + " · " + a.label + " · " +
+        (a.delta > 0 ? "+" : "−") + fmt(Math.abs(a.delta)) + " · saldo " + fmt(saldo));
+      renderKas();
+    });
+  });
+  document.getElementById("btn-orang-luar").addEventListener("click", function(){
+    if(jumlahTx === 0){
+      logLuar.textContent = "Belum ada transaksi simulasi. Orang luar tidak melihat apa-apa.";
+      return;
+    }
+    logLuar.textContent =
+      "👀 Pandangan orang luar (pembayaran terlindung):\n" +
+      "• Ada aktivitas di kolam bersama hari ini.\n" +
+      "• Total kolam bersama: terlihat publik.\n" +
+      "• Siapa membayar siapa: TIDAK terlihat.\n" +
+      "• Berapa omzet warungmu: TIDAK terlihat.\n" +
+      "• Siapa pemasokmu: TIDAK terlihat.\n" +
+      "• Saldo kas warungmu: TIDAK terlihat.\n\n" +
+      "Bandingkan dengan pembayaran publik: " + jumlahTx +
+      " transaksi simulasi tadi, semuanya — pengirim, penerima, jumlah, saldo — bisa dibaca siapa pun, selamanya.";
+  });
+  document.getElementById("btn-reset-kas").addEventListener("click", function(){
+    saldo = 0; masuk = 0; keluar = 0; jumlahTx = 0; catatan = [];
+    logLuar.innerHTML = '<span class="dim">Tekan tombol "Lihat sebagai orang luar" setelah ada transaksi.</span>';
+    renderKas();
+  });
+  renderKas();
+})();
+</script>
+</body>
+</html>
